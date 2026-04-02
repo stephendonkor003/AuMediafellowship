@@ -8,6 +8,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Collection;
 
 class User extends Authenticatable
@@ -70,6 +72,56 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class)->withTimestamps();
     }
 
+    public function fellowProfile(): HasOne
+    {
+        return $this->hasOne(FellowProfile::class);
+    }
+
+    public function fellowReports(): HasMany
+    {
+        return $this->hasMany(FellowReport::class);
+    }
+
+    public function fellowWorkPlans(): HasMany
+    {
+        return $this->hasMany(FellowWorkPlan::class);
+    }
+
+    public function fellowCalendarEvents(): HasMany
+    {
+        return $this->hasMany(FellowCalendarEvent::class);
+    }
+
+    public function cohortMessages(): HasMany
+    {
+        return $this->hasMany(CohortMessage::class);
+    }
+
+    public function portfolioItems(): HasMany
+    {
+        return $this->hasMany(PortfolioItem::class);
+    }
+
+    public function mentorAssignments(): HasMany
+    {
+        return $this->hasMany(MentorAssignment::class, 'mentor_user_id');
+    }
+
+    public function fellowAssignments(): HasMany
+    {
+        return $this->hasMany(MentorAssignment::class, 'fellow_user_id');
+    }
+
+    public function mentorNotesWritten(): HasMany
+    {
+        return $this->hasMany(MentorNote::class, 'mentor_user_id');
+    }
+
+    public function mentorNotesReceived(): HasMany
+    {
+        return $this->hasMany(MentorNote::class, 'fellow_user_id');
+    }
+
     public function permissions(): Collection
     {
         return $this->roles()
@@ -82,6 +134,25 @@ class User extends Authenticatable
     public function hasRole(string $slug): bool
     {
         return $this->roles->contains('slug', $slug);
+    }
+
+    public function isMentor(): bool
+    {
+        return $this->hasRole('mentor');
+    }
+
+    public function isFellow(): bool
+    {
+        return ! $this->is_admin && ! $this->isMentor();
+    }
+
+    public function workspaceRoute(): string
+    {
+        if ($this->is_admin) {
+            return 'admin.dashboard';
+        }
+
+        return $this->isMentor() ? 'mentor.dashboard' : 'portal.dashboard';
     }
 
     public function canDo(string $permissionSlug): bool

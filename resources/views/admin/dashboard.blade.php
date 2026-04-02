@@ -4,14 +4,41 @@
 @section('page-title', 'Dashboard')
 
 @section('content')
+    @php
+        $controlLinks = [
+            ['icon' => 'fa-solid fa-file-pen', 'title' => 'Pages CMS', 'text' => 'Edit the public AUMF pages and section copy.', 'route' => route('admin.public.pages')],
+            ['icon' => 'fa-solid fa-sitemap', 'title' => 'Navigation & Footer', 'text' => 'Control menus, footer links, and visible page structure.', 'route' => route('admin.public.nav')],
+            ['icon' => 'fa-solid fa-users-viewfinder', 'title' => 'Fellowship Workspace', 'text' => 'Manage cohorts, fellows, mentors, reports, and approvals.', 'route' => route('admin.fellowship')],
+            ['icon' => 'fa-solid fa-newspaper', 'title' => 'News & Events', 'text' => 'Publish newsroom updates and programme events.', 'route' => route('admin.news')],
+            ['icon' => 'fa-solid fa-book-open-reader', 'title' => 'Knowledge & AUMF TV', 'text' => 'Upload reading material and fuel the TV/library experience.', 'route' => route('admin.knowledge-base')],
+            ['icon' => 'fa-solid fa-diagram-project', 'title' => 'Projects', 'text' => 'Maintain public projects and programme showcases.', 'route' => route('admin.flagship-projects')],
+            ['icon' => 'fa-solid fa-users-gear', 'title' => 'Users & Roles', 'text' => 'Control admin, mentor, and fellow access across the platform.', 'route' => route('admin.users')],
+            ['icon' => 'fa-solid fa-shield-halved', 'title' => 'Settings & Security', 'text' => 'Manage branding, 2FA, email, and platform configuration.', 'route' => route('admin.settings')],
+        ];
+    @endphp
 
     <div class="page-header-banner">
         <div class="page-header-text">
             <h1><i class="fa-solid fa-gauge-high"></i> Platform Pulse</h1>
-            <p>360° view of public usage, content, and integrations.</p>
+            <p>360° view of fellows activity, public content, and platform usage.</p>
         </div>
         <div class="page-header-actions">
             <span class="muted small">{{ now()->format('l, F j, Y') }}</span>
+        </div>
+    </div>
+
+    <div class="control-center-card">
+        <div class="card-header">
+            <h3><i class="fa-solid fa-sliders"></i> Control Center</h3>
+        </div>
+        <div class="control-center-grid">
+            @foreach($controlLinks as $item)
+                <a href="{{ $item['route'] }}" class="control-link-tile">
+                    <span class="control-link-icon"><i class="{{ $item['icon'] }}"></i></span>
+                    <strong>{{ $item['title'] }}</strong>
+                    <span>{{ $item['text'] }}</span>
+                </a>
+            @endforeach
         </div>
     </div>
 
@@ -51,7 +78,7 @@
                     <span>News & Events</span><strong>{{ $counts['news'] }}</strong>
                 </div>
                 <div class="snapshot-row">
-                    <span>Publications</span><strong>{{ $counts['publications'] }}</strong>
+                    <span>Portfolio / Publications</span><strong>{{ $counts['publications'] }}</strong>
                 </div>
                 <div class="snapshot-row">
                     <span>Knowledge Documents</span><strong>{{ $counts['knowledge'] }}</strong>
@@ -178,6 +205,13 @@
 @push('styles')
 <style>
 .muted.small { font-size:12px; color:#6b7280; }
+.control-center-card { background:#fff; border:1px solid #e5e7eb; border-radius:18px; padding:16px; box-shadow:0 14px 32px rgba(15,23,42,0.06); margin-bottom:14px; }
+.control-center-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; }
+.control-link-tile { display:grid; gap:10px; padding:16px; border-radius:16px; text-decoration:none; background:linear-gradient(180deg,#fff,#f8fafc); border:1px solid #e5e7eb; color:#0f172a; box-shadow:0 8px 20px rgba(15,23,42,0.04); transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.control-link-tile:hover { transform:translateY(-3px); border-color:rgba(130,43,57,.25); box-shadow:0 14px 28px rgba(15,23,42,0.08); }
+.control-link-tile strong { font-size:15px; }
+.control-link-tile span:last-child { color:#64748b; line-height:1.55; font-size:13px; }
+.control-link-icon { width:46px; height:46px; border-radius:14px; display:inline-flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#822b39,#b85b67); color:#fff; box-shadow:0 10px 20px rgba(130,43,57,0.2); }
 .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-bottom:14px; }
 .stat-card { background:#fff; border:1px solid #e5e7eb; border-radius:12px; padding:12px; display:flex; align-items:center; gap:10px; box-shadow:0 10px 24px rgba(15,23,42,0.06); }
 .stat-icon { width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; color:#fff; }

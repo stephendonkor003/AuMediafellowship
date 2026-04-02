@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\FooterLink;
+use App\Models\KnowledgeCategory;
+use App\Models\KnowledgeDocument;
 use App\Models\NavigationLink;
 use App\Models\NewsItem;
 use Illuminate\Http\Request;
@@ -13,86 +15,20 @@ class PublicController extends Controller
 {
     public function home()
     {
-        $defaultPress = [[
-            'title' => 'African Union launches 2024 Agenda 2063 Continental Progress Report at Addis Ababa Summit',
-            'date'  => now()->toDateString(),
-            'text'  => '',
-            'link'  => url('/news/detail'),
-        ]];
-
-        $defaultAspirations = [
-            ['title'=>"Africa's Economic Growth", 'label'=>'Aspiration 1', 'front'=>'' . asset('images/flagships/Aspiration1.png') . '', 'back_title'=>'A Prosperous Africa', 'back_text'=>'A prosperous Africa based on inclusive growth and sustainable development, eradicating poverty and creating opportunities for all.', 'link'=>url('/about#goals')],
-            ['title'=>"Integrated Continent", 'label'=>'Aspiration 2', 'front'=>'' . asset('images/flagships/Aspiration2.png') . '', 'back_title'=>'Political Unity', 'back_text'=>"An integrated continent, politically united and based on the ideals of Pan-Africanism and the vision of Africa's Renaissance.", 'link'=>url('/about#goals')],
-            ['title'=>"Good Governance", 'label'=>'Aspiration 3', 'front'=>'' . asset('images/flagships/Aspiration3.png') . '', 'back_title'=>'Rule of Law', 'back_text'=>'An Africa of good governance, democracy, respect for human rights, justice and the rule of law.', 'link'=>url('/about#goals')],
-            ['title'=>"Peace & Security", 'label'=>'Aspiration 4', 'front'=>'' . asset('images/flagships/Aspiration4.png') . '', 'back_title'=>'A Peaceful Africa', 'back_text'=>'A peaceful and secure Africa, free from conflict and violence, where dialogue prevails over guns.', 'link'=>url('/about#goals')],
-            ['title'=>"Cultural Renaissance", 'label'=>'Aspiration 5', 'front'=>'' . asset('images/flagships/Aspiration5.png') . '', 'back_title'=>'Strong Identity', 'back_text'=>"An Africa with a strong cultural identity, common heritage, shared values and ethics.", 'link'=>url('/about#goals')],
-            ['title'=>"People-Driven", 'label'=>'Aspiration 6', 'front'=>'' . asset('images/flagships/Aspiration6.png') . '', 'back_title'=>'Youth & Women', 'back_text'=>"An Africa whose development is people-driven, relying on the potential of African people, especially its women and youth.", 'link'=>url('/about#goals')],
-            ['title'=>"Global Player", 'label'=>'Aspiration 7', 'front'=>'' . asset('images/flagships/Aspiration7.png') . '', 'back_title'=>'Influential Partner', 'back_text'=>"Africa as a strong, united, resilient and influential global player and partner.", 'link'=>url('/about#goals')],
-        ];
-
-        $defaultFlagships = [
-            ['title'=>'INTEGRATED HIGH SPEED TRAIN NETWORK', 'subtitle'=>'Connecting African Capitals and Commercial Centres', 'image'=>'' . asset('images/flagships/au6.jpg') . '', 'text'=>'Aims to connect all African capitals and commercial centres through a high-speed train network.', 'link'=>url('/about#flagship')],
-            ['title'=>'AFRICAN COMMODITIES STRATEGY', 'subtitle'=>"Transforming Africa's Commodities Sector", 'image'=>'' . asset('images/flagships/au7.jpg') . '', 'text'=>'Developing a continental commodities strategy to enable African countries to add value.', 'link'=>url('/about#flagship')],
-            ['title'=>'AFRICAN CONTINENTAL FREE TRADE AREA (AFCFTA)', 'subtitle'=>'Boosting Intra-African Trade', 'image'=>'' . asset('images/flagships/au.jpeg') . '', 'text'=>"Accelerates intra-African trade and strengthens Africa's position in the global market.", 'link'=>url('/about#flagship')],
-        ];
-
-        // optional page meta from nav link pointing to "/"
-        $pageMeta = \App\Models\NavigationLink::where('url', '/')->value('page_meta') ?? [];
-        $components = collect($pageMeta['components'] ?? []);
-
-        $pressItems = $components->firstWhere('type', 'press')['items'] ?? $pageMeta['press_items'] ?? $defaultPress;
-        $aspirationsItems = $components->firstWhere('type', 'aspirations')['cards'] ?? $pageMeta['aspirations_items'] ?? $defaultAspirations;
-        $flagships = $components->firstWhere('type', 'flagships')['items'] ?? $pageMeta['flagship_items'] ?? $defaultFlagships;
-        $heroSlidesComponent = $components->firstWhere('type', 'hero_slider')['slides'] ?? null;
-
-        if ($heroSlidesComponent) {
-            $sliders = collect($heroSlidesComponent)->map(function ($slide) {
-                return (object)[
-                    'image_url' => $slide['image_url'] ?? null,
-                    'title' => $slide['title'] ?? '',
-                    'subtitle' => $slide['subtitle'] ?? '',
-                    'cta_label' => $slide['link_label'] ?? $slide['cta_label'] ?? null,
-                    'cta_url' => $slide['link_url'] ?? $slide['cta_url'] ?? null,
-                ];
-            });
-        } else {
-            $sliders = \App\Models\HomeSlider::where('active', true)
-                ->where(function ($q) {
-                    $now = now();
-                    $q->whereNull('starts_at')->orWhere('starts_at', '<=', $now);
-                })
-                ->where(function ($q) {
-                    $now = now();
-                    $q->whereNull('ends_at')->orWhere('ends_at', '>=', $now);
-                })
-                ->where('locale', app()->getLocale())
-                ->orderBy('position')
-                ->get();
-        }
-
-        $aspirationsItems = collect($aspirationsItems)->map(function ($item) {
-            $slug = Str::slug($item['title'] ?? $item['label'] ?? 'aspiration');
-            return array_merge($item, [
-                'slug' => $slug,
-                'link' => route('aspiration.show', $slug),
-            ]);
-        });
-
-        return view('pages.home', compact('sliders', 'pressItems', 'aspirationsItems', 'flagships', 'pageMeta'));
+        return app(FellowshipController::class)->home();
     }
 
     public function aspirationDetail(string $slug)
     {
-        $pageMeta = \App\Models\NavigationLink::where('url', '/')->value('page_meta') ?? [];
+        $pageMeta = NavigationLink::where('url', '/')->value('page_meta') ?? [];
         $components = collect($pageMeta['components'] ?? []);
         $defaultAspirations = [
-            ['title'=>"Africa's Economic Growth", 'label'=>'Aspiration 1', 'front'=>'' . asset('images/flagships/Aspiration1.png') . '', 'back_title'=>'A Prosperous Africa', 'back_text'=>'A prosperous Africa based on inclusive growth and sustainable development, eradicating poverty and creating opportunities for all.'],
-            ['title'=>"Integrated Continent", 'label'=>'Aspiration 2', 'front'=>'' . asset('images/flagships/Aspiration2.png') . '', 'back_title'=>'Political Unity', 'back_text'=>"An integrated continent, politically united and based on the ideals of Pan-Africanism and the vision of Africa's Renaissance."],
-            ['title'=>"Good Governance", 'label'=>'Aspiration 3', 'front'=>'' . asset('images/flagships/Aspiration3.png') . '', 'back_title'=>'Rule of Law', 'back_text'=>'An Africa of good governance, democracy, respect for human rights, justice and the rule of law.'],
-            ['title'=>"Peace & Security", 'label'=>'Aspiration 4', 'front'=>'' . asset('images/flagships/Aspiration4.png') . '', 'back_title'=>'A Peaceful Africa', 'back_text'=>'A peaceful and secure Africa, free from conflict and violence, where dialogue prevails over guns.'],
-            ['title'=>"Cultural Renaissance", 'label'=>'Aspiration 5', 'front'=>'' . asset('images/flagships/Aspiration5.png') . '', 'back_title'=>'Strong Identity', 'back_text'=>"An Africa with a strong cultural identity, common heritage, shared values and ethics."],
-            ['title'=>"People-Driven", 'label'=>'Aspiration 6', 'front'=>'' . asset('images/flagships/Aspiration6.png') . '', 'back_title'=>'Youth & Women', 'back_text'=>"An Africa whose development is people-driven, relying on the potential of African people, especially its women and youth."],
-            ['title'=>"Global Player", 'label'=>'Aspiration 7', 'front'=>'' . asset('images/flagships/Aspiration7.png') . '', 'back_title'=>'Influential Partner', 'back_text'=>"Africa as a strong, united, resilient and influential global player and partner."],
+            ['title' => 'Fellows Directory', 'label' => 'Public Repository', 'front' => asset('images/flagships/Aspiration1.png'), 'back_title' => 'Search fellows and cohorts', 'back_text' => 'Browse public fellow profiles, cohorts, expertise areas, and approved work from one searchable AU Media Fellowship repository.'],
+            ['title' => 'Cohort Archive', 'label' => 'Institutional Memory', 'front' => asset('images/flagships/Aspiration2.png'), 'back_title' => 'Track every fellowship cycle', 'back_text' => 'Keep previous and current fellowship cohorts visible with themes, dates, fellows, and approved outputs connected to each intake.'],
+            ['title' => 'Monthly Reports', 'label' => 'Accountability', 'front' => asset('images/flagships/Aspiration3.png'), 'back_title' => 'Structured reporting', 'back_text' => 'Fellows can submit month-by-month reporting updates and keep a reliable history of progress, blockers, and next steps.'],
+            ['title' => 'Projects', 'label' => 'Publishing', 'front' => asset('images/flagships/Aspiration4.png'), 'back_title' => 'Publish through approval', 'back_text' => 'Articles, galleries, videos, reports, and project outputs can be submitted through the fellows portal and released publicly after admin approval.'],
+            ['title' => 'Calendar', 'label' => 'Coordination', 'front' => asset('images/flagships/Aspiration5.png'), 'back_title' => 'Deadlines and meetings', 'back_text' => 'Use personal and cohort event scheduling to manage meetings, deadlines, showcases, and publishing milestones in one workspace.'],
+            ['title' => 'Community', 'label' => 'Collaboration', 'front' => asset('images/flagships/Aspiration6.png'), 'back_title' => 'Cohort collaboration', 'back_text' => 'Each cohort has an internal collaboration space for messages, shared updates, and fellowship coordination.'],
         ];
 
         $aspirations = $components->firstWhere('type', 'aspirations')['cards'] ?? $pageMeta['aspirations_items'] ?? $defaultAspirations;
@@ -122,6 +58,8 @@ class PublicController extends Controller
 
     public function about()
     {
+        return app(FellowshipController::class)->about();
+
         $pageMeta = \App\Models\NavigationLink::where('url', '/about')->value('page_meta') ?? [];
         $components = collect($pageMeta['components'] ?? []);
         $aboutComponent = $components->firstWhere('type', 'about_page');
@@ -243,7 +181,17 @@ class PublicController extends Controller
 
     public function performance()
     {
-        return view('pages.performance');
+        $link = NavigationLink::query()
+            ->where('location', 'header')
+            ->where('url', '/performance')
+            ->first() ?? new NavigationLink([
+                'label' => 'Performance',
+                'page_meta' => [],
+            ]);
+
+        $pageData = $this->buildNavigationPageData($link);
+
+        return view('pages.navigation-page', compact('link', 'pageData'));
     }
 
     public function news()
@@ -251,6 +199,7 @@ class PublicController extends Controller
         $locale = app()->getLocale();
         $items = NewsItem::with('category')
             ->visiblePublicly()
+            ->where('type', '!=', 'event')
             ->orderByDesc('published_at')
             ->orderByDesc('created_at')
             ->get();
@@ -274,7 +223,58 @@ class PublicController extends Controller
             $heroImages = [asset('images/flagships/placeholder.svg')];
         }
 
-        return view('pages.news', compact('featuredCard', 'cards', 'heroImages'));
+        $link = NavigationLink::query()
+            ->where('location', 'header')
+            ->where('url', '/news')
+            ->first() ?? new NavigationLink([
+                'label' => 'News',
+                'page_meta' => [],
+            ]);
+        $pageData = $this->buildNavigationPageData($link);
+
+        return view('pages.news', compact('featuredCard', 'cards', 'heroImages', 'link', 'pageData'));
+    }
+
+    public function events()
+    {
+        $locale = app()->getLocale();
+        $items = NewsItem::with('category')
+            ->visiblePublicly()
+            ->where('type', 'event')
+            ->orderByDesc('starts_at')
+            ->orderByDesc('published_at')
+            ->orderByDesc('created_at')
+            ->get();
+
+        $featured = $items->firstWhere('featured', true) ?? $items->first();
+        $featuredCard = $featured ? $this->mapNewsCard($featured, $locale) : null;
+        $cards = $items
+            ->reject(fn ($item) => $featured && $item->id === $featured->id)
+            ->map(fn (NewsItem $item) => $this->mapNewsCard($item, $locale))
+            ->values();
+
+        $heroImages = collect([$featuredCard['image'] ?? null])
+            ->merge($cards->pluck('image'))
+            ->filter()
+            ->unique()
+            ->take(3)
+            ->values()
+            ->all();
+
+        if ($heroImages === []) {
+            $heroImages = [asset('images/flagships/placeholder.svg')];
+        }
+
+        $link = NavigationLink::query()
+            ->where('location', 'header')
+            ->where('url', '/events')
+            ->first() ?? new NavigationLink([
+                'label' => 'Events',
+                'page_meta' => [],
+            ]);
+        $pageData = $this->buildNavigationPageData($link);
+
+        return view('pages.news', compact('featuredCard', 'cards', 'heroImages', 'link', 'pageData'));
     }
 
     public function newsDetail($slug = null)
@@ -348,24 +348,55 @@ class PublicController extends Controller
 
     public function knowledgeBase()
     {
-        return view('pages.knowledge-base');
+        $link = NavigationLink::query()
+            ->where('location', 'header')
+            ->where('url', '/knowledge-base')
+            ->first() ?? new NavigationLink([
+                'label' => 'Knowledge Base',
+                'page_meta' => [],
+            ]);
+
+        $pageData = $this->buildNavigationPageData($link);
+        $categories = KnowledgeCategory::query()
+            ->with(['documents' => fn ($query) => $query->where('status', 'published')->latest()])
+            ->get()
+            ->filter(fn ($category) => $category->documents->isNotEmpty())
+            ->values();
+        $latestDocuments = KnowledgeDocument::query()
+            ->with('category')
+            ->where('status', 'published')
+            ->latest()
+            ->take(6)
+            ->get();
+
+        return view('pages.knowledge-base', compact('link', 'pageData', 'categories', 'latestDocuments'));
+    }
+
+    public function projects()
+    {
+        return $this->renderProjectsPage();
     }
 
     public function flagshipProjects()
+    {
+        return $this->renderProjectsPage();
+    }
+
+    protected function renderProjectsPage()
     {
         $placeholderImages = [
             asset('images/flagships/placeholder.svg'),
             asset('images/flagships/placeholder.svg'),
             asset('images/flagships/placeholder.svg'),
         ];
-        $pageMeta = \App\Models\NavigationLink::where('url', '/flagship-projects')->value('page_meta') ?? [];
+        $pageMeta = \App\Models\NavigationLink::where('url', '/projects')->value('page_meta') ?? [];
         $components = collect($pageMeta['components'] ?? []);
         $flagshipComp = $components->firstWhere('type', 'flagship_page');
 
         $defaultFlagships = [
-            ['title'=>'INTEGRATED HIGH SPEED TRAIN NETWORK', 'subtitle'=>'Connecting African Capitals and Commercial Centres', 'image_url'=>'' . asset('images/flagships/au6.jpg') . '', 'text'=>'Aims to connect all African capitals and commercial centres through a high-speed train network.', 'link'=>url('/about#flagship')],
-            ['title'=>'AFRICAN COMMODITIES STRATEGY', 'subtitle'=>"Transforming Africa's Commodities Sector", 'image_url'=>'' . asset('images/flagships/au7.jpg') . '', 'text'=>'Developing a continental commodities strategy to enable African countries to add value.', 'link'=>url('/about#flagship')],
-            ['title'=>'AFRICAN CONTINENTAL FREE TRADE AREA (AFCFTA)', 'subtitle'=>'Boosting Intra-African Trade', 'image_url'=>'' . asset('images/flagships/au.jpeg') . '', 'text'=>"Accelerates intra-African trade and strengthens Africa's position in the global market.", 'link'=>url('/about#flagship')],
+            ['title'=>'FELLOW MEDIA PROJECTS', 'subtitle'=>'Approved stories, multimedia pieces, and public outputs', 'image_url'=>'' . asset('images/flagships/au6.jpg') . '', 'text'=>'Feature major fellow-led media work, editorial packages, and approved public reporting here.', 'link'=>url('/projects')],
+            ['title'=>'COHORT COLLABORATION', 'subtitle'=>"Cross-cohort initiatives and public campaigns", 'image_url'=>'' . asset('images/flagships/au7.jpg') . '', 'text'=>'Showcase collaborative reporting, shared campaigns, and team-based storytelling outputs.', 'link'=>url('/cohorts')],
+            ['title'=>'PROGRAMME SHOWCASE', 'subtitle'=>'Priority work across the fellowship', 'image_url'=>'' . asset('images/flagships/au.jpeg') . '', 'text'=>"Use this section to present current AUMF priorities, public initiatives, and standout work.", 'link'=>url('/news')],
         ];
 
         $items = $flagshipComp['items'] ?? $pageMeta['flagship_items'] ?? $defaultFlagships;
@@ -412,9 +443,9 @@ class PublicController extends Controller
 
         $flagshipData = [
             'hero' => [
-                'label' => 'Flagship Projects',
-                'title' => $flagshipComp['title'] ?? 'Flagship Projects',
-                'subtitle' => $flagshipComp['subtitle'] ?? 'Transformative initiatives accelerating Africa\'s integration',
+                'label' => 'AUMF Projects',
+                'title' => $flagshipComp['title'] ?? 'AUMF Projects',
+                'subtitle' => $flagshipComp['subtitle'] ?? 'Feature fellowship projects, collaborative outputs, and standout public work.',
                 'images' => $heroImages,
             ],
             'sidebar' => [],
@@ -450,7 +481,17 @@ class PublicController extends Controller
 
     public function continentalFrameworks()
     {
-        return view('pages.continental-frameworks');
+        $link = NavigationLink::query()
+            ->where('location', 'header')
+            ->where('url', '/continental-frameworks')
+            ->first() ?? new NavigationLink([
+                'label' => 'Continental Frameworks',
+                'page_meta' => [],
+            ]);
+
+        $pageData = $this->buildNavigationPageData($link);
+
+        return view('pages.navigation-page', compact('link', 'pageData'));
     }
 
     public function navigationPage(Request $request)
@@ -527,7 +568,7 @@ class PublicController extends Controller
             ->first();
     }
 
-    protected function buildNavigationPageData(NavigationLink|FooterLink $link): array
+    public function buildNavigationPageData(NavigationLink|FooterLink $link): array
     {
         $pageMeta = $link->page_meta ?? [];
         $pageType = (string) ($pageMeta['page_type'] ?? ($link instanceof NavigationLink && $link->parent ? 'programme' : 'information'));
@@ -660,13 +701,13 @@ class PublicController extends Controller
                 $infoItems = array_values(array_filter([
                     $parentLabel ? ['label' => 'Category', 'value' => $parentLabel] : null,
                     ['label' => 'Page Title', 'value' => $link->label],
-                    ['label' => 'Hosted On', 'value' => 'Agenda 2063 Platform'],
+                    ['label' => 'Hosted On', 'value' => 'AU Media Fellowship'],
                 ]));
             } elseif ($link instanceof FooterLink) {
                 $infoItems = [
                     ['label' => 'Footer Section', 'value' => ucfirst($link->section)],
                     ['label' => 'Page Title', 'value' => $link->label],
-                    ['label' => 'Hosted On', 'value' => 'Agenda 2063 Platform'],
+                    ['label' => 'Hosted On', 'value' => 'AU Media Fellowship'],
                 ];
             }
         }
@@ -676,7 +717,7 @@ class PublicController extends Controller
             ?? ($pageType === 'programme'
                 ? 'Apply to ' . $link->label
                 : ($pageType === 'contact'
-                    ? 'Contact the Agenda 2063 Team'
+                    ? 'Contact the AU Media Fellowship Team'
                     : 'Continue'));
         $ctaDescription = $pageMeta['cta_description']
             ?? ($pageType === 'programme'
@@ -692,9 +733,9 @@ class PublicController extends Controller
         return [
             'page_type' => $pageType,
             'hero' => [
-                'label' => $aboutComponent['hero']['label'] ?? ($pageMeta['hero_label'] ?? ($parentLabel ?? 'Agenda 2063')),
+                'label' => $aboutComponent['hero']['label'] ?? ($pageMeta['hero_label'] ?? ($parentLabel ?? 'AU Media Fellowship')),
                 'title' => ($pageMeta['hero_title'] ?? '') ?: ($aboutComponent['hero']['title'] ?? $link->label),
-                'subtitle' => ($pageMeta['hero_subtitle'] ?? '') ?: ($aboutComponent['hero']['subtitle'] ?? 'Official Agenda 2063 information page.'),
+                'subtitle' => ($pageMeta['hero_subtitle'] ?? '') ?: ($aboutComponent['hero']['subtitle'] ?? 'Official AU Media Fellowship information page.'),
                 'images' => $heroImages->all(),
             ],
             'sidebar' => collect($contentBlocks)->map(function ($block) {

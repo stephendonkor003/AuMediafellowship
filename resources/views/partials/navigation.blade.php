@@ -1,70 +1,60 @@
-<!-- Navigation (driven from admin > Public Visibility > Navigation) -->
 @php
-    $links = $navLinks ?? collect();
-    $buildHref = function ($value) {
-        $rawUrl = trim((string) ($value ?? ''));
-        $isExternal = preg_match('/^(https?:)?\\/\\//i', $rawUrl);
-        $isSpecial = str_starts_with($rawUrl, '#') || str_starts_with($rawUrl, 'mailto:') || str_starts_with($rawUrl, 'tel:');
-        $href = ($rawUrl && !$isExternal && !$isSpecial) ? url($rawUrl) : $rawUrl;
+    $hrefFor = function (string $url) {
+        if ($url === '#') {
+            return '#';
+        }
 
-        return [$rawUrl, $href];
+        return str_starts_with($url, '/') ? url($url) : $url;
+    };
+
+    $isActive = function (?string $url) {
+        if (! $url || ! str_starts_with($url, '/')) {
+            return false;
+        }
+
+        $current = request()->path() === '/' ? '/' : '/' . trim(request()->path(), '/');
+        $target = $url === '/' ? '/' : rtrim($url, '/');
+
+        return $current === $target || ($target !== '/' && str_starts_with($current, $target . '/'));
     };
 @endphp
+
 <nav class="main-nav" id="mainNav">
     <ul>
-        @forelse($links as $link)
+        @forelse($navLinks as $link)
             @php
-                [$rawUrl, $href] = $buildHref($link->url);
-                $children = ($link instanceof \Illuminate\Database\Eloquent\Model && $link->relationLoaded('children'))
-                    ? collect($link->children)
-                    : collect();
-                $children = $children->map(function ($child) use ($buildHref) {
-                    [$childRawUrl, $childHref] = $buildHref($child->url);
-
-                    return [
-                        'model' => $child,
-                        'rawUrl' => $childRawUrl,
-                        'href' => $childHref,
-                        'isActive' => $childHref ? url()->current() === $childHref : false,
-                    ];
-                });
-                $hasChildren = $children->isNotEmpty();
-                $isActive = $href ? url()->current() === $href : false;
-                $isActive = $isActive || $children->contains(fn ($child) => $child['isActive']);
+                $children = collect($link->children ?? [])->filter(fn ($child) => $child->is_active)->values();
+                $active = $isActive($link->url) || $children->contains(fn ($child) => $isActive($child->url));
             @endphp
-            <li class="{{ $hasChildren ? 'has-dropdown nav-has-children' : '' }}">
-                <a href="{{ $href }}"
-                   class="{{ $isActive ? 'active' : '' }}"
-                   target="{{ $link->open_in_new_tab ? '_blank' : '_self' }}"
-                   rel="{{ $link->open_in_new_tab ? 'noopener' : '' }}"
-                   @if($hasChildren) aria-haspopup="true" aria-expanded="false" @endif>
+            <li class="{{ $children->isNotEmpty() ? 'has-dropdown nav-has-children' : '' }}">
+                <a href="{{ $children->isNotEmpty() && $link->url === '#' ? '#' : $hrefFor($link->url) }}"
+                   class="{{ $active ? 'active' : '' }}"
+                   @if($link->open_in_new_tab) target="_blank" rel="noopener" @endif>
                     <span>{{ $link->label }}</span>
-                    @if($hasChildren)
+                    @if($children->isNotEmpty())
                         <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                     @endif
                 </a>
-                @if($hasChildren)
+
+                @if($children->isNotEmpty())
                     <div class="mega-dropdown menu-dropdown">
                         <div class="dropdown-column">
-                            <h4>{{ $link->label }}</h4>
-                            @if($rawUrl && $rawUrl !== '#')
-                                <a href="{{ $href }}"
-                                   class="nav-dropdown-overview"
-                                   target="{{ $link->open_in_new_tab ? '_blank' : '_self' }}"
-                                   rel="{{ $link->open_in_new_tab ? 'noopener' : '' }}">
-                                    <span>Open {{ $link->label }}</span>
-                                    <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                            @if($link->url !== '#')
+                                <a href="{{ $hrefFor($link->url) }}"
+                                   class="nav-dropdown-overview {{ $isActive($link->url) ? 'active' : '' }}"
+                                   @if($link->open_in_new_tab) target="_blank" rel="noopener" @endif>
+                                    <span class="nav-dropdown-label">{{ $link->label }}</span>
+                                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                                 </a>
                             @endif
+
                             <ul class="nav-dropdown-links">
                                 @foreach($children as $child)
-                                    @php $item = $child['model']; @endphp
                                     <li>
-                                        <a href="{{ $child['href'] }}"
-                                           class="{{ $child['isActive'] ? 'active' : '' }}"
-                                           target="{{ $item->open_in_new_tab ? '_blank' : '_self' }}"
-                                           rel="{{ $item->open_in_new_tab ? 'noopener' : '' }}">
-                                            <span class="nav-dropdown-label">{{ $item->label }}</span>
+                                        <a href="{{ $hrefFor($child->url) }}"
+                                           class="{{ $isActive($child->url) ? 'active' : '' }}"
+                                           @if($child->open_in_new_tab) target="_blank" rel="noopener" @endif>
+                                            <span class="nav-dropdown-label">{{ $child->label }}</span>
                                         </a>
                                     </li>
                                 @endforeach
@@ -74,12 +64,7 @@
                 @endif
             </li>
         @empty
-            <!-- Fallback when no links configured yet -->
-            <li><a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a></li>
-            <li><a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}">About</a></li>
-            <li><a href="{{ route('flagship-projects') }}" class="{{ request()->routeIs('flagship-projects') ? 'active' : '' }}">Flagship Projects</a></li>
-            <li><a href="{{ route('news') }}" class="{{ request()->routeIs('news*') ? 'active' : '' }}">News & Events</a></li>
-            <li><a href="{{ route('knowledge-base') }}" class="{{ request()->routeIs('knowledge-base') ? 'active' : '' }}">Knowledge</a></li>
+            <li><a href="{{ route('home') }}">Home</a></li>
         @endforelse
     </ul>
 </nav>

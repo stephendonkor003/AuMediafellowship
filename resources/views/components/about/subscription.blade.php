@@ -8,9 +8,8 @@
             <div class="subscription-icon">
                 <i class="fa-solid fa-envelope-open-text"></i>
             </div>
-            <h3>Stay Updated on Africa's Transformation</h3>
-            <p class="subscription-reason">Subscribe to receive exclusive updates on Agenda 2063 progress, flagship
-                projects, success stories, and opportunities to contribute to Africa's development journey.</p>
+            <h3>Stay Updated on AU Media Fellowship</h3>
+            <p class="subscription-reason">Subscribe to receive updates on fellowship cohorts, news, events, projects, and public media work from the platform.</p>
         </div>
 
         <form class="subscription-form" id="subscriptionForm">
@@ -82,7 +81,7 @@
             <div class="subscription-benefits">
                 <h4>What You'll Get:</h4>
                 <ul>
-                    <li><i class="fa-solid fa-check-circle"></i> Monthly progress updates on Agenda 2063 implementation</li>
+                    <li><i class="fa-solid fa-check-circle"></i> Regular updates on fellowship activities and public outputs</li>
                     <li><i class="fa-solid fa-check-circle"></i> Early access to reports and publications</li>
                     <li><i class="fa-solid fa-check-circle"></i> Invitations to continental events and webinars</li>
                     <li><i class="fa-solid fa-check-circle"></i> Opportunities to contribute to Africa's transformation</li>

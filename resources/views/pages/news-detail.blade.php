@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', ($data['title'] ?? 'News Detail') . ' - Agenda 2063')
+@section('title', ($data['title'] ?? 'News Detail') . ' - AU Media Fellowship')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/news-detail.css') }}">

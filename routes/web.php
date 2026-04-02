@@ -8,6 +8,11 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Setting;
 use App\Http\Controllers\PublicController;
+use App\Http\Controllers\AumfTvController;
+use App\Http\Controllers\MentorPortalController;
+use App\Http\Controllers\FellowshipController;
+use App\Http\Controllers\FellowPortalController;
+use App\Http\Controllers\AdminFellowshipController;
 use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\QuizController;
 use App\Http\Controllers\AdminController;
@@ -17,16 +22,23 @@ use App\Http\Controllers\AdminRolesController;
 use App\Http\Controllers\AdminPermissionsController;
 use App\Http\Controllers\AdminDepartmentsController;
 
-Route::get('/', [PublicController::class, 'home'])->name('home');
+Route::get('/', [FellowshipController::class, 'home'])->name('home');
 Route::get('/aspirations/{slug}', [PublicController::class, 'aspirationDetail'])->name('aspiration.show');
-Route::get('/about', [PublicController::class, 'about'])->name('about');
+Route::get('/about', [FellowshipController::class, 'about'])->name('about');
+Route::get('/cohorts', [FellowshipController::class, 'cohorts'])->name('cohorts');
+Route::get('/directory', [FellowshipController::class, 'directory'])->name('directory');
+Route::get('/directory/{slug}', [FellowshipController::class, 'fellowProfile'])->name('directory.show');
+Route::get('/works/{slug}', [FellowshipController::class, 'portfolioShow'])->name('works.show');
 Route::get('/performance', [PublicController::class, 'performance'])->name('performance');
 Route::get('/news', [PublicController::class, 'news'])->name('news');
+Route::get('/events', [PublicController::class, 'events'])->name('events');
 Route::get('/news/{slug?}', [PublicController::class, 'newsDetail'])->name('news.detail');
 Route::get('/news-events', fn() => redirect()->route('news'));
 Route::get('/knowledge-base', [PublicController::class, 'knowledgeBase'])->name('knowledge-base');
 Route::get('/knowledge/{slug}', [\App\Http\Controllers\KnowledgeDownloadController::class, 'show'])->name('knowledge.download');
-Route::get('/flagship-projects', [PublicController::class, 'flagshipProjects'])->name('flagship-projects');
+Route::get('/projects', [PublicController::class, 'projects'])->name('projects');
+Route::get('/aumf-tv', [AumfTvController::class, 'index'])->name('aumf-tv');
+Route::get('/flagship-projects', fn () => redirect()->route('projects'))->name('flagship-projects');
 Route::get('/continental-frameworks', [PublicController::class, 'continentalFrameworks'])->name('continental-frameworks');
 Route::get('/locale/{locale}', function (string $locale) {
     $locale = strtolower($locale);
@@ -42,20 +54,38 @@ Route::post('/campaign/join', [CampaignController::class, 'store'])->middleware(
 Route::post('/quiz/answer', [QuizController::class, 'store'])->middleware('throttle:30,1')->name('quiz.store');
 
 // Auth Routes
-Route::get('/login', function (Request $request) {
-    if (Auth::check() && Auth::user()->is_admin) {
-        return redirect()->route('admin.dashboard');
+$showLogin = function (Request $request, string $audience = 'fellow') {
+    if (Auth::check()) {
+        return redirect()->route(Auth::user()->workspaceRoute());
     }
 
-    return view('auth.login');
-})->name('login');
+    $isAdminLogin = $audience === 'admin';
 
-Route::post('/login', function (Request $request) {
+    return view('auth.login', [
+        'loginAudience' => $audience,
+        'loginActionRoute' => $isAdminLogin ? 'admin.login.submit' : 'login.submit',
+        'alternateLoginRoute' => $isAdminLogin ? 'login' : 'admin.login',
+        'alternateLoginPrompt' => $isAdminLogin ? 'Need fellow access?' : 'Administrator account?',
+        'alternateLoginLabel' => $isAdminLogin ? 'Fellows sign in' : 'Admin sign in',
+        'loginHeading' => $isAdminLogin ? 'Admin sign in' : 'Fellows sign in',
+        'loginSubtitle' => $isAdminLogin
+            ? 'Use your administrator account to manage approvals, cohorts, public publishing, and platform settings.'
+            : 'Use your fellowship account to access reports, work plans, calendars, collaboration, and submissions.',
+        'brandingEyebrow' => $isAdminLogin ? 'Administrator Workspace' : 'Fellows Workspace',
+        'brandingSummary' => $isAdminLogin
+            ? 'Oversee cohorts, moderate submissions, approve publications, and manage the full AU Media Fellowship platform.'
+            : 'Access your fellowship dashboard, maintain your profile, upload reports, and publish approved work across the platform.',
+        'emailPlaceholder' => $isAdminLogin ? 'admin@aumediafellowship.africa' : 'fellow@aumediafellowship.africa',
+    ]);
+};
+
+$handleLogin = function (Request $request, string $audience = 'fellow') {
     $credentials = $request->validate([
         'email' => ['required', 'email'],
         'password' => ['required'],
     ]);
     $credentials['email'] = strtolower($credentials['email']);
+    $expectsAdmin = $audience === 'admin';
 
     $maxAttempts = (int) config('auth.login_max_attempts', 5);
     $lockoutMinutes = (int) config('auth.lockout_minutes', 15);
@@ -80,20 +110,38 @@ Route::post('/login', function (Request $request) {
         ])->onlyInput('email');
     }
 
+    if ($user && (bool) $user->is_admin !== $expectsAdmin) {
+        RateLimiter::hit($rateKey, $lockoutSeconds);
+
+        return back()->withErrors([
+            'email' => $expectsAdmin
+                ? 'This account is not an administrator. Use the fellows sign-in page.'
+                : 'Administrator accounts must use the admin sign-in page.',
+        ])->onlyInput('email');
+    }
+
     RateLimiter::clear($rateKey);
 
-    $twoFactorRequired = $user && ($user->two_factor_enabled || Setting::getValue('two_factor', false));
+    $twoFactorRequired = $user && ((! $expectsAdmin) || $user->two_factor_enabled || Setting::getValue('two_factor', false));
 
     if ($twoFactorRequired) {
         $code = random_int(100000, 999999);
         Cache::put('2fa:code:' . $user->id, $code, now()->addMinutes(10));
         Cache::put('2fa:remember:' . $user->id, $remember, now()->addMinutes(10));
         session(['2fa:user' => $user->id]);
+        session(['2fa:login_route' => $expectsAdmin ? 'admin.login' : 'login']);
 
         try {
             $user->notify(new \App\Notifications\TwoFactorCode($code));
         } catch (\Throwable $e) {
             report($e);
+            Cache::forget('2fa:code:' . $user->id);
+            Cache::forget('2fa:remember:' . $user->id);
+            session()->forget(['2fa:user', '2fa:login_route']);
+
+            return back()->withErrors([
+                'email' => 'Unable to send the verification code. Check the platform mail settings and try again.',
+            ])->onlyInput('email');
         }
 
         return redirect()->route('login.2fa')->with('status', 'A verification code was sent to your email.');
@@ -111,24 +159,29 @@ Route::post('/login', function (Request $request) {
             ->with('status', 'Please update your password to continue.');
     }
 
-    if ($authUser->is_admin) {
-        return redirect()->intended(route('admin.dashboard'));
-    }
+    return redirect()->intended(route($authUser->workspaceRoute()));
+};
 
-    Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
+Route::get('/login', fn (Request $request) => $showLogin($request, 'fellow'))->name('login');
+Route::post('/login', fn (Request $request) => $handleLogin($request, 'fellow'))
+    ->middleware('throttle:' . config('auth.login_max_attempts', 5) . ',1')
+    ->name('login.submit');
 
-    return back()->withErrors([
-        'email' => 'You do not have admin access.',
-    ])->onlyInput('email');
-})->middleware('throttle:' . config('auth.login_max_attempts', 5) . ',1')->name('login.submit');
+Route::prefix('admin')->group(function () use ($showLogin, $handleLogin) {
+    Route::get('/login', fn (Request $request) => $showLogin($request, 'admin'))->name('admin.login');
+    Route::post('/login', fn (Request $request) => $handleLogin($request, 'admin'))
+        ->middleware('throttle:' . config('auth.login_max_attempts', 5) . ',1')
+        ->name('admin.login.submit');
+});
 
 Route::get('/login/2fa', function (Request $request) {
     if (! session()->has('2fa:user')) {
         return redirect()->route('login');
     }
-    return view('auth.2fa');
+
+    return view('auth.2fa', [
+        'loginRoute' => session('2fa:login_route', 'login'),
+    ]);
 })->name('login.2fa');
 
 Route::post('/login/2fa', function (Request $request) {
@@ -136,11 +189,12 @@ Route::post('/login/2fa', function (Request $request) {
         'code' => ['required', 'digits:6'],
     ]);
 
+    $loginRoute = session('2fa:login_route', 'login');
     $userId = session('2fa:user');
     $user = $userId ? User::find($userId) : null;
 
     if (! $user) {
-        return redirect()->route('login')->withErrors(['email' => 'Session expired. Please log in again.']);
+        return redirect()->route($loginRoute)->withErrors(['email' => 'Session expired. Please log in again.']);
     }
 
     $cachedCode = Cache::get('2fa:code:' . $user->id);
@@ -150,7 +204,7 @@ Route::post('/login/2fa', function (Request $request) {
 
     Cache::forget('2fa:code:' . $user->id);
     $remember = Cache::pull('2fa:remember:' . $user->id, false);
-    session()->forget('2fa:user');
+    session()->forget(['2fa:user', '2fa:login_route']);
 
     Auth::loginUsingId($user->id, $remember);
     $request->session()->regenerate();
@@ -161,24 +215,49 @@ Route::post('/login/2fa', function (Request $request) {
             ->with('status', 'Please update your password to continue.');
     }
 
-    if ($authUser->is_admin) {
-        return redirect()->intended(route('admin.dashboard'));
-    }
-
-    Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
-
-    return redirect()->route('login')->withErrors(['email' => 'You do not have admin access.']);
+    return redirect()->intended(route($authUser->workspaceRoute()));
 })->middleware('throttle:10,1')->name('login.2fa.verify');
 
 Route::post('/logout', function (Request $request) {
+    $redirectRoute = Auth::user()?->is_admin ? 'admin.login' : 'login';
+
     Auth::logout();
     $request->session()->invalidate();
     $request->session()->regenerateToken();
 
-    return redirect()->route('login');
+    return redirect()->route($redirectRoute);
 })->name('logout');
+
+Route::prefix('portal')
+    ->name('portal.')
+    ->middleware(['auth', 'idle'])
+    ->group(function () {
+        Route::get('/', [FellowPortalController::class, 'dashboard'])->name('dashboard');
+        Route::get('/profile', [FellowPortalController::class, 'profile'])->name('profile');
+        Route::get('/reports', [FellowPortalController::class, 'reports'])->name('reports');
+        Route::get('/projects', [FellowPortalController::class, 'projects'])->name('projects');
+        Route::get('/work-plans', [FellowPortalController::class, 'workPlans'])->name('work-plans');
+        Route::get('/calendar', [FellowPortalController::class, 'calendar'])->name('calendar');
+        Route::get('/community', [FellowPortalController::class, 'community'])->name('community');
+        Route::put('/profile', [FellowPortalController::class, 'updateProfile'])->name('profile.update');
+        Route::post('/reports', [FellowPortalController::class, 'storeReport'])->name('reports.store');
+        Route::post('/work-plans', [FellowPortalController::class, 'storeWorkPlan'])->name('work-plans.store');
+        Route::post('/calendar', [FellowPortalController::class, 'storeCalendarEvent'])->name('calendar.store');
+        Route::post('/messages', [FellowPortalController::class, 'storeMessage'])->name('messages.store');
+        Route::post('/portfolio', [FellowPortalController::class, 'storePortfolioItem'])->name('portfolio.store');
+    });
+
+Route::prefix('mentor')
+    ->name('mentor.')
+    ->middleware(['auth', 'mentor', 'idle'])
+    ->group(function () {
+        Route::get('/', [MentorPortalController::class, 'dashboard'])->name('dashboard');
+        Route::get('/fellows', [MentorPortalController::class, 'fellows'])->name('fellows');
+        Route::get('/reports', [MentorPortalController::class, 'reports'])->name('reports');
+        Route::get('/projects', [MentorPortalController::class, 'projects'])->name('projects');
+        Route::get('/notes', [MentorPortalController::class, 'notes'])->name('notes');
+        Route::post('/notes', [MentorPortalController::class, 'storeNote'])->name('notes.store');
+    });
 
 // Admin Routes
 Route::prefix('admin')
@@ -187,6 +266,13 @@ Route::prefix('admin')
     ->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
         Route::get('/analytics', [\App\Http\Controllers\AdminAnalyticsController::class, 'index'])->name('analytics');
+        Route::get('/fellowship', [AdminFellowshipController::class, 'index'])->name('fellowship');
+        Route::post('/fellowship/cohorts', [AdminFellowshipController::class, 'storeCohort'])->name('fellowship.cohorts.store');
+        Route::put('/fellowship/cohorts/{cohort}', [AdminFellowshipController::class, 'updateCohort'])->name('fellowship.cohorts.update');
+        Route::post('/fellowship/mentor-assignments', [AdminFellowshipController::class, 'storeMentorAssignment'])->name('fellowship.mentor-assignments.store');
+        Route::delete('/fellowship/mentor-assignments/{assignment}', [AdminFellowshipController::class, 'destroyMentorAssignment'])->name('fellowship.mentor-assignments.destroy');
+        Route::post('/fellowship/portfolio/{item}/approve', [AdminFellowshipController::class, 'approvePortfolio'])->name('fellowship.portfolio.approve');
+        Route::post('/fellowship/portfolio/{item}/reject', [AdminFellowshipController::class, 'rejectPortfolio'])->name('fellowship.portfolio.reject');
         Route::get('/news', [\App\Http\Controllers\AdminNewsController::class, 'index'])->name('news');
         Route::get('/news/create', [\App\Http\Controllers\AdminNewsController::class, 'create'])->name('news.create');
         Route::get('/news/{news}/edit', [\App\Http\Controllers\AdminNewsController::class, 'edit'])->name('news.edit');
@@ -230,6 +316,7 @@ Route::prefix('admin')
         Route::get('/quiz-responses', [\App\Http\Controllers\AdminQuizResponsesController::class, 'index'])->name('quiz-responses');
         Route::get('/campaign-subscribers', [\App\Http\Controllers\AdminCampaignSubscribersController::class, 'index'])->name('campaign-subscribers');
         Route::post('/campaign-subscribers/broadcast', [\App\Http\Controllers\AdminCampaignSubscribersController::class, 'broadcast'])->name('campaign-subscribers.broadcast');
+        Route::get('/public-visibility/pages', [\App\Http\Controllers\AdminPublicVisibilityController::class, 'pages'])->name('public.pages');
         Route::get('/public-visibility/navigation', [\App\Http\Controllers\AdminPublicVisibilityController::class, 'navigation'])->name('public.nav');
         Route::post('/public-visibility/navigation', [\App\Http\Controllers\AdminPublicVisibilityController::class, 'storeNav'])->name('public.nav.store');
         Route::get('/public-visibility/navigation/{link}/edit', [\App\Http\Controllers\AdminPublicVisibilityController::class, 'editNav'])->name('public.nav.edit');

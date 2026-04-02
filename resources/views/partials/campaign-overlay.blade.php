@@ -22,14 +22,14 @@
             <button class="close-campaign" id="closeCampaign">
                 <i class="fa-solid fa-times"></i>
             </button>
-            <h2>Join the Agenda 2063 Campaign</h2>
-            <p class="campaign-subtitle">Be part of Africa's transformation. Together, we can build the Africa we want.</p>
+            <h2>Join the AU Media Fellowship Network</h2>
+            <p class="campaign-subtitle">Stay connected to fellowship news, cohorts, public work, and upcoming opportunities across the platform.</p>
 
             <!-- Success Message (hidden by default) -->
             <div class="campaign-success-message" id="campaignSuccess" style="display: none;">
                 <div class="success-icon"><i class="fa-solid fa-circle-check"></i></div>
                 <h3>Welcome to the Movement!</h3>
-                <p>Thank you for joining the Agenda 2063 Campaign. Together, we will build the Africa we want.</p>
+                <p>Thank you for joining the AU Media Fellowship network. You will now receive platform updates and fellowship news.</p>
             </div>
 
             <!-- Campaign Form -->
@@ -123,4 +123,3 @@
         </div>
     </div>
 </div>
-

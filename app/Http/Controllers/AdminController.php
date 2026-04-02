@@ -76,9 +76,9 @@ class AdminController extends Controller
     public function settings()
     {
         $settings = [
-            'platform_name' => Setting::valueWithEnv('platform_name', 'APP_NAME', 'Agenda 2063 Platform'),
-            'platform_description' => Setting::valueWithEnv('platform_description', 'PLATFORM_DESCRIPTION', "The official knowledge and monitoring platform for the African Union's Agenda 2063 - The Africa We Want."),
-            'contact_email' => Setting::valueWithEnv('contact_email', 'MAIL_FROM_ADDRESS', 'info@agenda2063.africa'),
+            'platform_name' => Setting::valueWithEnv('platform_name', 'APP_NAME', 'AU Media Fellowship Platform'),
+            'platform_description' => Setting::valueWithEnv('platform_description', 'PLATFORM_DESCRIPTION', 'The official platform for the AU Media Fellowship public repository, cohort workspace, and moderated media publishing.'),
+            'contact_email' => Setting::valueWithEnv('contact_email', 'MAIL_FROM_ADDRESS', 'info@aumediafellowship.africa'),
             'default_language' => Setting::getValue('default_language', 'English'),
             'timezone' => Setting::valueWithEnv('timezone', 'APP_TIMEZONE', 'Africa/Addis_Ababa'),
             'items_per_page' => (int) Setting::getValue('items_per_page', 20),

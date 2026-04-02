@@ -2,7 +2,7 @@
 
 /* Page Breadcrumb */
 .page-breadcrumb {
-  background: linear-gradient(135deg, #5e1e28 0%, #822b39 100%);
+  background: linear-gradient(135deg, #5e1e28 0%, #1c3461 100%);
   padding: 12px 40px;
   border-bottom: none;
 }
@@ -95,7 +95,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, rgba(94, 30, 40, 0.92) 0%, rgba(130, 43, 57, 0.88) 50%, rgba(153, 27, 53, 0.85) 100%);
+  background: linear-gradient(135deg, rgba(10, 25, 60, 0.92) 0%, rgba(28, 52, 97, 0.88) 50%, rgba(22, 48, 128, 0.85) 100%);
 }
 
 .page-hero-content {
@@ -208,8 +208,8 @@
 
 .kb-search input:focus {
   outline: none;
-  border-color: #822b39;
-  box-shadow: 0 0 0 3px rgba(130, 43, 57, 0.1);
+  border-color: #1c3461;
+  box-shadow: 0 0 0 3px rgba(28, 52, 97, 0.1);
 }
 
 .kb-view-toggle {
@@ -233,13 +233,13 @@
 }
 
 .view-btn.active {
-  background: #822b39;
+  background: #1c3461;
   color: white;
 }
 
 .view-btn:hover:not(.active) {
   background: #f5f5f5;
-  color: #822b39;
+  color: #1c3461;
 }
 
 /* Category Navigation */
@@ -276,7 +276,7 @@
 
 .kb-cat-btn:hover {
   border-color: #f5c143;
-  color: #822b39;
+  color: #1c3461;
 }
 
 .kb-cat-btn:hover i {
@@ -284,8 +284,8 @@
 }
 
 .kb-cat-btn.active {
-  background: #822b39;
-  border-color: #822b39;
+  background: #1c3461;
+  border-color: #1c3461;
   color: white;
 }
 
@@ -332,7 +332,7 @@
 .catalogue-icon {
   width: 50px;
   height: 50px;
-  background: linear-gradient(135deg, #822b39 0%, #991b35 100%);
+  background: linear-gradient(135deg, #1c3461 0%, #163080 100%);
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -366,7 +366,7 @@
 
 .catalogue-count {
   background: #fef9e7;
-  color: #822b39;
+  color: #1c3461;
   padding: 6px 14px;
   border-radius: 20px;
   font-size: 12px;
@@ -474,7 +474,7 @@
 .doc-download {
   width: 42px;
   height: 42px;
-  background: #822b39;
+  background: #1c3461;
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -560,7 +560,7 @@
   display: block;
   font-size: 36px;
   font-weight: 800;
-  color: #822b39;
+  color: #1c3461;
   line-height: 1;
   margin-bottom: 8px;
 }

@@ -36,8 +36,8 @@ a {
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
   --shadow-header: 0 2px 8px rgba(0, 0, 0, 0.06);
-  --accent: #822b39;
-  --accent-light: #991b35;
+  --accent: #1c3461;
+  --accent-light: #163080;
   --gold: #f5c143;
   --gold-bg: #fef9e7;
 }
@@ -114,7 +114,7 @@ a {
 .brand-icon {
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, #822b39 0%, #991b35 100%);
+  background: linear-gradient(135deg, #1c3461 0%, #163080 100%);
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -413,7 +413,7 @@ a {
 .profile-avatar {
   width: 32px;
   height: 32px;
-  background: linear-gradient(135deg, #822b39 0%, #991b35 100%);
+  background: linear-gradient(135deg, #1c3461 0%, #163080 100%);
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -530,7 +530,7 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(135deg, #822b39 0%, #991b35 100%);
+  background: linear-gradient(135deg, #1c3461 0%, #163080 100%);
   padding: 28px 32px;
   border-radius: 14px;
   margin-bottom: 28px;
@@ -627,8 +627,8 @@ a {
 }
 
 .stat-icon.maroon {
-  background: rgba(130, 43, 57, 0.12);
-  color: #822b39;
+  background: rgba(28, 52, 97, 0.12);
+  color: #1c3461;
 }
 
 .stat-details {
@@ -752,7 +752,7 @@ a {
 .activity-dot.blue { background: #3498db; }
 .activity-dot.green { background: #2ecc71; }
 .activity-dot.gold { background: #f5c143; }
-.activity-dot.maroon { background: #822b39; }
+.activity-dot.maroon { background: #1c3461; }
 
 .activity-content p {
   font-size: 13px;
@@ -810,7 +810,7 @@ a {
 .action-icon.blue { background: rgba(52, 152, 219, 0.12); color: #3498db; }
 .action-icon.green { background: rgba(46, 204, 113, 0.12); color: #2ecc71; }
 .action-icon.gold { background: rgba(245, 193, 67, 0.12); color: #f5c143; }
-.action-icon.maroon { background: rgba(130, 43, 57, 0.12); color: #822b39; }
+.action-icon.maroon { background: rgba(28, 52, 97, 0.12); color: #1c3461; }
 
 .action-btn span {
   font-size: 12px;
@@ -920,7 +920,7 @@ a {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(135deg, #822b39 0%, #991b35 100%);
+  background: linear-gradient(135deg, #1c3461 0%, #163080 100%);
   padding: 28px 32px;
   border-radius: 14px;
   margin-bottom: 28px;
@@ -1077,7 +1077,7 @@ a {
 }
 
 .admin-tab.active .tab-count {
-  background: rgba(130, 43, 57, 0.1);
+  background: rgba(28, 52, 97, 0.1);
   color: var(--accent);
 }
 
@@ -1122,7 +1122,7 @@ a {
 .toolbar-search input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(130, 43, 57, 0.08);
+  box-shadow: 0 0 0 3px rgba(28, 52, 97, 0.08);
 }
 
 .toolbar-filters {
@@ -1266,8 +1266,8 @@ a {
 }
 
 .category-badge.maroon {
-  background: rgba(130, 43, 57, 0.1);
-  color: #822b39;
+  background: rgba(28, 52, 97, 0.1);
+  color: #1c3461;
 }
 
 /* Status Badges */
@@ -1953,7 +1953,7 @@ a {
 .aspiration-number {
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, #822b39, #991b35);
+  background: linear-gradient(135deg, #1c3461, #163080);
   color: white;
   border-radius: 10px;
   display: flex;
@@ -2146,8 +2146,8 @@ a {
 }
 
 .role-badge.super-admin {
-  background: rgba(130, 43, 57, 0.1);
-  color: #822b39;
+  background: rgba(28, 52, 97, 0.1);
+  color: #1c3461;
 }
 
 .role-badge.admin {
@@ -2204,7 +2204,7 @@ a {
 }
 
 .settings-nav-item.active {
-  background: rgba(130, 43, 57, 0.08);
+  background: rgba(28, 52, 97, 0.08);
   color: var(--accent);
 }
 
@@ -2314,7 +2314,7 @@ a {
 .settings-select:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(130, 43, 57, 0.08);
+  box-shadow: 0 0 0 3px rgba(28, 52, 97, 0.08);
 }
 
 .settings-textarea {

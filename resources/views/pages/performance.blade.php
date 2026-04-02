@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Performance - Agenda 2063')
+@section('title', 'Performance - AU Media Fellowship')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/performance.css') }}">
@@ -30,10 +30,10 @@
         <div class="page-hero-bg" style="background-image: url('{{ asset('images/flagships/Aspiration1.png') }}');"></div>
         <div class="page-hero-bg" style="background-image: url('{{ asset('images/flagships/Aspiration3.png') }}');"></div>
         <div class="page-hero-content">
-            <span class="hero-label">Agenda 2063 Tracking</span>
+            <span class="hero-label">AUMF Tracking</span>
             <h1>Regional Performance Dashboard</h1>
             <div class="hero-divider"></div>
-            <p>Track Agenda 2063 implementation across Africa's Regional Economic Communities</p>
+            <p>Track AU Media Fellowship reporting, publishing, and programme visibility metrics.</p>
         </div>
     </section>
 

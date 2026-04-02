@@ -7,13 +7,13 @@
 
         <div class="external-link-logos">
             <img src="https://c.animaapp.com/mlex63tv0vlvAW/assets/aulogo.png" alt="African Union Logo">
-            <img src="https://c.animaapp.com/mlex63tv0vlvAW/assets/agenda_2063_logo.png" alt="Agenda 2063 Logo">
+            <img src="{{ asset('images/flagships/au.png') }}" alt="AU Media Fellowship">
         </div>
 
         <div class="external-link-badge">External Destination</div>
         <h2 id="externalLinkTitle">Moving to a different domain</h2>
         <p class="external-link-copy">
-            You are leaving the main Agenda 2063 platform and opening
+            You are leaving the main AU Media Fellowship platform and opening
             <strong id="externalLinkDomain">example.com</strong>.
         </p>
         <p class="external-link-copy external-link-copy-muted">

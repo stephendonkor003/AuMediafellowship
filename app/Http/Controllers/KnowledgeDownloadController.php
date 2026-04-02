@@ -10,7 +10,9 @@ class KnowledgeDownloadController extends Controller
 {
     public function show(Request $request, $slug)
     {
-        $document = KnowledgeDocument::where('slug', $slug)->firstOrFail();
+        $document = KnowledgeDocument::where('slug', $slug)
+            ->where('status', 'published')
+            ->firstOrFail();
 
         if ($document->file_path) {
             foreach (['local', 'public'] as $disk) {

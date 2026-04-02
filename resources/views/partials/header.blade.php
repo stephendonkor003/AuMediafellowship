@@ -16,32 +16,40 @@
     $currentLocale = app()->getLocale();
 @endphp
 
-<!-- Main Header -->
+@php
+    $workspaceRoute = auth()->check() ? route(auth()->user()->workspaceRoute()) : route('login');
+@endphp
+
 <header class="main-header">
     <div class="logo-container">
-        <img src="https://c.animaapp.com/mlex63tv0vlvAW/assets/aulogo.png" alt="African Union Logo" class="au-logo">
+        <img src="{{ asset('images/flagships/au.png') }}" alt="African Union Logo" class="au-logo">
         <div class="social-icons">
-            <a href="#"><i class="fa-brands fa-twitter"></i></a>
-            <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
-            <a href="#"><i class="fa-brands fa-youtube"></i></a>
-            <a href="#"><i class="fa-brands fa-instagram"></i></a>
-            <a href="#"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="https://twitter.com/_AfricanUnion" target="_blank" rel="noopener"><i class="fa-brands fa-twitter"></i></a>
+            <a href="https://www.facebook.com/AfricanUnionCommission" target="_blank" rel="noopener"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="https://www.youtube.com/AUCommission" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i></a>
+            <a href="https://www.instagram.com/africanunion_official" target="_blank" rel="noopener"><i class="fa-brands fa-instagram"></i></a>
+            <a href="https://www.linkedin.com/company/african-union/" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin-in"></i></a>
         </div>
     </div>
 
     <div class="agenda-logo-container">
         <div class="app-download-promo">
-            <span>Mobile App version is available on iOS and Android</span>
+            <span>Official African Union fellowship platform for fellows, cohorts, events, and public media outputs</span>
             <div class="app-store-badges">
-                <a href="{{ $iosStoreUrl }}" target="_blank" rel="noopener">
-                    <i class="fa-brands fa-app-store-ios"></i> App Store
+                <a href="{{ route('directory') }}">
+                    <i class="fa-solid fa-users-viewfinder"></i> Directory
                 </a>
-                <a href="{{ $androidStoreUrl }}" target="_blank" rel="noopener">
-                    <i class="fa-brands fa-google-play"></i> Google Play
+                <a href="{{ $workspaceRoute }}">
+                    <i class="fa-solid fa-table-columns"></i> Portal
                 </a>
             </div>
         </div>
-        <img src="https://c.animaapp.com/mlex63tv0vlvAW/assets/agenda_2063_logo.png" alt="Agenda 2063 Logo" class="agenda-logo">
+        <div class="agenda-logo fellowship-wordmark">
+            <div>
+                <small>African Union</small>
+                <span>Media Fellowship</span>
+            </div>
+        </div>
     </div>
 
     <div class="mobile-language-switcher">

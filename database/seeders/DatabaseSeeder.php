@@ -20,6 +20,7 @@ use Database\Seeders\PublicVisibilitySeeder;
 use Database\Seeders\HomePageSeeder;
 use Database\Seeders\AboutPageSeeder;
 use Database\Seeders\FlagshipPageSeeder;
+use Database\Seeders\AumfAccessSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -30,11 +31,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@agenda2063.africa'],
+        User::updateOrCreate(
+            ['email' => 'admin@aumediafellowship.africa'],
             [
-                'name' => 'Admin Master',
-                'password' => Hash::make('Admin@2063!'),
+                'name' => 'AUMF Admin',
+                'password' => Hash::make('AumfAdmin!2026'),
                 'is_admin' => true,
                 'email_verified_at' => now(),
                 'department_id' => null,
@@ -56,6 +57,7 @@ class DatabaseSeeder extends Seeder
             HomePageSeeder::class,
             AboutPageSeeder::class,
             FlagshipPageSeeder::class,
+            AumfAccessSeeder::class,
         ]);
     }
 }

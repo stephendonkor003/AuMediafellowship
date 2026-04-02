@@ -31,10 +31,10 @@ class CampaignController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Thank you for joining the Agenda 2063 Campaign!',
+                'message' => 'Thank you for joining the AU Media Fellowship community!',
             ]);
         }
 
-        return back()->with('campaign_success', 'Thank you for joining the Agenda 2063 Campaign!');
+        return back()->with('campaign_success', 'Thank you for joining the AU Media Fellowship community!');
     }
 }

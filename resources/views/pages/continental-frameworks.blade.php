@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Continental Frameworks - Agenda 2063')
+@section('title', 'Continental Frameworks - AU Media Fellowship')
 
 @section('content')
 

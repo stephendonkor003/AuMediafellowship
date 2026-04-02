@@ -7,7 +7,7 @@
     <div class="page-header-banner">
         <div class="page-header-text">
             <h1><i class="fa-solid fa-bullseye"></i> Goals Tracking</h1>
-            <p>Ingest partner platform data and compute Agenda 2063 goal progress.</p>
+            <p>Ingest partner platform data and compute AU Media Fellowship reporting progress.</p>
         </div>
         <div class="page-header-actions">
             <button class="btn-outline-admin" onclick="openSourceModal()"><i class="fa-solid fa-plug"></i> Add Data Source</button>

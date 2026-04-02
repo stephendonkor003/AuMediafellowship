@@ -14,6 +14,45 @@ use Illuminate\Validation\ValidationException;
 
 class AdminPublicVisibilityController extends Controller
 {
+    public function pages()
+    {
+        $registry = collect([
+            ['label' => 'Home', 'path' => '/', 'description' => 'Homepage content and highlights.', 'module_route' => null],
+            ['label' => 'About AUMF', 'path' => '/about', 'description' => 'Programme overview and platform structure.', 'module_route' => null],
+            ['label' => 'Cohorts', 'path' => '/cohorts', 'description' => 'CMS intro plus live cohort archive.', 'module_route' => 'admin.fellowship'],
+            ['label' => 'News', 'path' => '/news', 'description' => 'CMS intro plus live newsroom feed.', 'module_route' => 'admin.news'],
+            ['label' => 'Events', 'path' => '/events', 'description' => 'CMS intro plus live public events feed.', 'module_route' => 'admin.news'],
+            ['label' => 'Projects', 'path' => '/projects', 'description' => 'Feature and showcase page.', 'module_route' => 'admin.flagship-projects'],
+            ['label' => 'AUMF TV', 'path' => '/aumf-tv', 'description' => 'Video and digital reading hub powered by existing public content.', 'module_route' => 'admin.knowledge-base'],
+            ['label' => 'Directory', 'path' => '/directory', 'description' => 'CMS intro plus live fellows directory.', 'module_route' => 'admin.fellowship'],
+            ['label' => 'Knowledge Base', 'path' => '/knowledge-base', 'description' => 'CMS intro plus live resource library.', 'module_route' => 'admin.knowledge-base'],
+            ['label' => 'Performance', 'path' => '/performance', 'description' => 'Fully CMS-managed public page.', 'module_route' => null],
+            ['label' => 'Continental Frameworks', 'path' => '/continental-frameworks', 'description' => 'Fully CMS-managed context page.', 'module_route' => null],
+            ['label' => 'Sign In', 'path' => '/login', 'description' => 'Fellows sign-in entry point.', 'module_route' => null],
+        ])->map(function (array $page) {
+            $link = NavigationLink::query()
+                ->where('location', 'header')
+                ->where('url', $page['path'])
+                ->orderBy('position')
+                ->first();
+
+            return [
+                ...$page,
+                'link' => $link,
+                'is_active' => (bool) ($link?->is_active),
+                'has_content' => ! empty($link?->page_meta),
+            ];
+        })->values();
+
+        $footerPages = FooterLink::query()
+            ->where('url', 'like', '/%')
+            ->orderBy('section')
+            ->orderBy('position')
+            ->get();
+
+        return view('admin.cms-pages', compact('registry', 'footerPages'));
+    }
+
     public function navigation(Request $request)
     {
         $links = NavigationLink::with('parent')
@@ -489,12 +528,12 @@ class AdminPublicVisibilityController extends Controller
         return [
             'page_type' => 'programme',
             'hero_title' => $title,
-            'hero_subtitle' => 'Official Agenda 2063 programme profile, eligibility notes, and application guidance.',
+            'hero_subtitle' => 'Official AU Media Fellowship programme profile, eligibility notes, and application guidance.',
             'hero_bg' => '#5e1e28',
             'hero_text' => '#ffffff',
             'cta_label' => $applyUrl ? 'Apply Now' : '',
             'cta_url' => $applyUrl ?? '',
-            'body_html' => '<p>' . e($title) . ' is presented on the Agenda 2063 platform as an official programme page with room for eligibility notes, milestones, partnership details, and application guidance.</p>',
+            'body_html' => '<p>' . e($title) . ' is presented on the AU Media Fellowship platform as an official programme page with room for eligibility notes, milestones, partnership details, and application guidance.</p>',
             'components' => [
                 [
                     'type' => 'about_page',
@@ -502,7 +541,7 @@ class AdminPublicVisibilityController extends Controller
                     'hero' => [
                         'label' => 'Programmes & Fellowships',
                         'title' => $title,
-                        'subtitle' => 'Agenda 2063 opportunity profile',
+                        'subtitle' => 'AU Media Fellowship opportunity profile',
                         'images' => [
                             asset('images/flagships/au1.jpg'),
                             asset('images/flagships/au4.jpg'),
@@ -512,7 +551,7 @@ class AdminPublicVisibilityController extends Controller
                         [
                             'id' => 'overview',
                             'title' => 'Overview',
-                            'intro' => $title . ' supports Agenda 2063 delivery through curated participation opportunities and continental collaboration.',
+                            'intro' => $title . ' supports AU Media Fellowship delivery through curated participation opportunities and continental collaboration.',
                             'paragraphs' => [
                                 'This programme page can present the mandate, target audience, and the policy or implementation area it supports.',
                                 'Applicants and partners can use it to review scope, benefits, deadlines, and institutional context before proceeding to the next step.',
@@ -607,12 +646,12 @@ class AdminPublicVisibilityController extends Controller
         $title = $link->label;
         $label = Str::lower(trim($title));
         $pageType = Str::contains($label, 'privacy') ? 'privacy' : (Str::contains($label, 'contact') ? 'contact' : 'information');
-        $heroLabel = $pageType === 'privacy' ? 'Privacy & Data' : ($pageType === 'contact' ? 'Contact & Engagement' : 'Agenda 2063');
+        $heroLabel = $pageType === 'privacy' ? 'Privacy & Data' : ($pageType === 'contact' ? 'Contact & Engagement' : 'AU Media Fellowship');
         $heroSubtitle = $pageType === 'privacy'
             ? 'Official platform guidance on privacy, cookies, records, and responsible data handling.'
             : ($pageType === 'contact'
-                ? 'Official contact and engagement information for the Agenda 2063 platform.'
-                : 'Official Agenda 2063 information page.');
+                ? 'Official contact and engagement information for the AU Media Fellowship platform.'
+                : 'Official AU Media Fellowship information page.');
 
         return [
             'page_type' => $pageType,
@@ -669,28 +708,28 @@ class AdminPublicVisibilityController extends Controller
             'cta_url' => '',
             'body_html' => '',
             'info_items' => [],
-            'aspirations_title' => 'Our Aspirations',
+            'aspirations_title' => 'Platform Modules',
             'aspirations_intro' => '',
             'aspirations_items' => [
                 ['title' => '', 'text' => '', 'image_url' => '', 'link' => ''],
                 ['title' => '', 'text' => '', 'image_url' => '', 'link' => ''],
                 ['title' => '', 'text' => '', 'image_url' => '', 'link' => ''],
             ],
-            'flagship_title' => 'Flagship Projects',
+            'flagship_title' => 'Projects',
             'flagship_items' => [
                 ['title' => '', 'text' => '', 'image_url' => '', 'link' => ''],
                 ['title' => '', 'text' => '', 'image_url' => '', 'link' => ''],
                 ['title' => '', 'text' => '', 'image_url' => '', 'link' => ''],
             ],
-            'press_title' => 'Press Releases',
+            'press_title' => 'News & Updates',
             'press_items' => [
                 ['title' => '', 'date' => '', 'link' => ''],
                 ['title' => '', 'date' => '', 'link' => ''],
                 ['title' => '', 'date' => '', 'link' => ''],
             ],
-            'quiz_title' => 'Test Your Knowledge',
+            'quiz_title' => 'Platform Quiz',
             'quiz_description' => '',
-            'quiz_cta_label' => 'Start Quiz',
+            'quiz_cta_label' => 'Open Quiz',
             'quiz_cta_url' => '/quiz',
         ], $meta);
     }

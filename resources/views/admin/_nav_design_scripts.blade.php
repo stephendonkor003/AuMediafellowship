@@ -4,49 +4,49 @@
     const input = document.getElementById('componentsJson');
     const editor = document.getElementById('componentEditor');
     const templates = {
-        aspirations: {type:'aspirations', title:'Aspirations', intro:'', cards:[{title:'',text:'',image_url:'',link:''}]},
-        flagships: {type:'flagships', title:'Flagship Projects', items:[{title:'',text:'',image_url:'',link:''}]},
-        press: {type:'press', title:'Press Releases', items:[{title:'',date:'',text:'',link:''}]},
-        quiz: {type:'quiz', title:'Test Your Knowledge', description:'', cta_label:'Start Quiz', cta_url:'/quiz', questions:[{question:'', answers:[{text:'', correct:false},{text:'', correct:false}], points:1}]},
+        aspirations: {type:'aspirations', title:'Platform Modules', intro:'', cards:[{title:'',text:'',image_url:'',link:''}]},
+        flagships: {type:'flagships', title:'Projects', items:[{title:'',text:'',image_url:'',link:''}]},
+        press: {type:'press', title:'News & Updates', items:[{title:'',date:'',text:'',link:''}]},
+        quiz: {type:'quiz', title:'Platform Quiz', description:'', cta_label:'Open Quiz', cta_url:'/quiz', questions:[{question:'', answers:[{text:'', correct:false},{text:'', correct:false}], points:1}]},
         hero_slider: {type:'hero_slider', title:'Hero Slider', slides:[{title:'Slide title', subtitle:'', link_label:'Learn more', link_url:'', image_url:'', alt:''}]},
         about_page: {
             type:'about_page',
             title:'About Page',
-            hero:{label:'The Africa We Want', title:'About Agenda 2063', subtitle:'Africa\'s Blueprint for Transformation', images:[]},
-            sections:[{id:'overview', title:'About the Africa We Want', intro:'', paragraphs:[''], image_url:''}],
-            sidebar_cards:[{section_id:'overview', title:'Project Spotlight', headline:'Continental Delivery Lens', subheadline:'Agenda 2063 Flagship Portfolio', body:'Use this space to spotlight the current section with an image and a short strategic note.', image_url:'', icon:'fa-rocket', link:''}],
-            moonshots_title:'Africa\'s Moon Shots',
-            moonshots_subtitle:'Ambitious goals that will transform Africa by 2063',
-            moonshots:[{title:'Education Revolution', text:'100% of African children will complete primary and secondary education with quality learning outcomes', progress:45, icon:'fa-graduation-cap'}],
-            timeline:[{period:'2013', title:'Agenda 2063 Adopted', text:'African Union Heads of State and Government adopted Agenda 2063 as Africa\'s development blueprint', active:false}],
+            hero:{label:'AU Media Fellowship', title:'About AUMF', subtitle:'Public visibility, fellows discovery, and cohort delivery in one platform', images:[]},
+            sections:[{id:'overview', title:'About AU Media Fellowship', intro:'', paragraphs:[''], image_url:''}],
+            sidebar_cards:[{section_id:'overview', title:'Platform Spotlight', headline:'AUMF Delivery Lens', subheadline:'Cohorts, publishing, and fellows workspace', body:'Use this space to spotlight the current section with an image and a short programme note.', image_url:'', icon:'fa-rocket', link:''}],
+            moonshots_title:'Platform Goals',
+            moonshots_subtitle:'The capabilities this AUMF platform should deliver clearly',
+            moonshots:[{title:'Public Visibility', text:'Keep fellowship news, events, projects, cohorts, and approved work live and easy to update.', progress:45, icon:'fa-bullhorn'}],
+            timeline:[{period:'Launch', title:'Platform Setup', text:'Configure the fellowship structure, key pages, and publishing flow for public visibility.', active:false}],
             cta:{
-                title:'Join the Movement',
-                description:'Be part of Africa\'s transformation. Together, we can build the Africa we want.',
+                title:'Open The Next Step',
+                description:'Use this space for a clear next action such as portal access, application guidance, or an external programme link.',
                 buttons:[
-                    {label:'Get Involved', link:'#', style:'primary', icon:'fa-hands-helping'},
-                    {label:'Download Resources', link:'#', style:'secondary', icon:'fa-download'}
+                    {label:'Open Portal', link:'/login', style:'primary', icon:'fa-right-to-bracket'},
+                    {label:'View Directory', link:'/directory', style:'secondary', icon:'fa-users-viewfinder'}
                 ]
             }
         },
         timeline: {
             type:'timeline',
-            title:'Our Journey to 2063',
-            subtitle:'Key milestones in Africa\'s transformation',
+            title:'Platform Journey',
+            subtitle:'Key milestones in the AUMF public and fellows experience',
             items:[
-                {period:'2013', title:'Agenda 2063 Adopted', text:'Heads of State adopted Agenda 2063 as Africa\'s development blueprint', active:false},
-                {period:'2014-2023', title:'First Ten-Year Plan', text:'Implementation of the first 10-year plan focusing on flagship projects', active:false},
-                {period:'2024-2033', title:'Second Ten-Year Plan', text:'Accelerating implementation with focus on industrialization and integration', active:true}
+                {period:'Setup', title:'CMS Configuration', text:'Define the page structure, navigation, and core content blocks.', active:false},
+                {period:'Launch', title:'Public Publishing', text:'Activate news, events, projects, and public discovery for fellows and cohorts.', active:false},
+                {period:'Operations', title:'Fellows Workspace', text:'Support reporting, work plans, scheduling, collaboration, and approvals.', active:true}
             ]
         },
         flagship_page: {
             type:'flagship_page',
-            title:'Flagship Projects',
-            subtitle:'Transformative initiatives accelerating Africa\'s integration',
+            title:'Projects',
+            subtitle:'Feature fellowship outputs, editorial packages, and public-facing work',
             hero_image:'',
             items:[
-                {title:'INTEGRATED HIGH SPEED TRAIN NETWORK', subtitle:'Connecting African Capitals and Commercial Centres', image_url:'', paragraphs:['Aims to connect all African capitals and commercial centres through a high-speed train network.'], tags:['connectivity','mobility'], link:'/about#flagship'},
-                {title:'AFRICAN COMMODITIES STRATEGY', subtitle:'Transforming Africa\'s Commodities Sector', image_url:'', paragraphs:['Continental commodities value-add strategy.'], tags:['trade','value-addition'], link:'/about#flagship'},
-                {title:'AFRICAN CONTINENTAL FREE TRADE AREA (AFCFTA)', subtitle:'Boosting Intra-African Trade', image_url:'', paragraphs:['Accelerates intra-African trade and strengthens Africa\'s position.'], tags:['afcfta','trade'], link:'/about#flagship'}
+                {title:'FELLOW MEDIA PROJECTS', subtitle:'Approved stories and multimedia outputs', image_url:'', paragraphs:['Showcase major public work submitted through the AU Media Fellowship workflow.'], tags:['publishing','media'], link:'/projects'},
+                {title:'COHORT COLLABORATION', subtitle:'Shared assignments and campaigns', image_url:'', paragraphs:['Feature teamwork across current and previous fellowship cohorts.'], tags:['cohorts','collaboration'], link:'/cohorts'},
+                {title:'PROGRAMME SHOWCASE', subtitle:'Priority work across the fellowship', image_url:'', paragraphs:['Use this page to highlight visible programme outputs and strategic editorial work.'], tags:['programme','visibility'], link:'/news'}
             ]
         },
         richtext: {type:'richtext', heading:'', body:''},

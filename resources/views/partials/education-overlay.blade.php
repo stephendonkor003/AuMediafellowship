@@ -66,7 +66,7 @@
                 <div class="edu-stars" id="eduStars"></div>
                 <h2 id="completionTitle">Well Done!</h2>
                 <p class="edu-completion-score" id="completionScore">You scored 0 out of 11</p>
-                <p class="edu-completion-message" id="completionMessage">Great effort learning about Agenda 2063!</p>
+                <p class="edu-completion-message" id="completionMessage">Great effort exploring the AU Media Fellowship platform!</p>
                 <div class="edu-completion-actions">
                     <button class="edu-retry-btn" id="eduRetryBtn">
                         <i class="fa-solid fa-rotate-right"></i> Try Again

@@ -3,6 +3,7 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -35,11 +36,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
             'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
             'admin' => \App\Http\Middleware\EnsureAdmin::class,
+            'mentor' => \App\Http\Middleware\EnsureMentor::class,
             'idle' => \App\Http\Middleware\IdleTimeout::class,
         ]);
 
         \Illuminate\Auth\Middleware\Authenticate::redirectUsing(
-            fn () => route('login')
+            fn (Request $request) => $request->is('admin') || $request->is('admin/*')
+                ? route('admin.login')
+                : route('login')
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {

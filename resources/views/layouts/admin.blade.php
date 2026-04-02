@@ -12,7 +12,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Admin Dashboard') - Agenda 2063</title>
+    <title>@yield('title', 'Admin Dashboard') - AU Media Fellowship</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="{{ asset('css/admin.css') }}">
     @include('partials.alerts')
@@ -84,7 +84,7 @@
                 <i class="fa-solid fa-globe-africa"></i>
             </div>
             <div class="brand-text">
-                <h3>Agenda 2063</h3>
+                <h3>AU Media Fellowship</h3>
                 <span>Admin Panel</span>
             </div>
             <button class="sidebar-close" id="sidebarClose">
@@ -98,6 +98,10 @@
                 <a href="{{ route('admin.dashboard') }}" class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                     <i class="fa-solid fa-gauge-high"></i>
                     <span>Dashboard</span>
+                </a>
+                <a href="{{ route('admin.fellowship') }}" class="nav-link {{ request()->routeIs('admin.fellowship*') ? 'active' : '' }}">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                    <span>Fellowship</span>
                 </a>
                 <a href="{{ route('admin.analytics') }}" class="nav-link {{ request()->routeIs('admin.analytics') ? 'active' : '' }}">
                     <i class="fa-solid fa-chart-bar"></i>
@@ -118,7 +122,7 @@
                 </a>
                 <a href="{{ route('admin.flagship-projects') }}" class="nav-link {{ request()->routeIs('admin.flagship-projects') ? 'active' : '' }}">
                     <i class="fa-solid fa-rocket"></i>
-                    <span>Flagship Projects</span>
+                    <span>Projects</span>
                 </a>
                 <a href="{{ route('admin.publications') }}" class="nav-link {{ request()->routeIs('admin.publications') ? 'active' : '' }}">
                     <i class="fa-solid fa-file-alt"></i>
@@ -172,7 +176,11 @@
                     <i class="fa-solid fa-key"></i>
                     <span>Permissions</span>
                 </a>
-                <a href="{{ route('admin.public.nav') }}" class="nav-link {{ request()->routeIs('admin.public.*') ? 'active' : '' }}">
+                <a href="{{ route('admin.public.pages') }}" class="nav-link {{ request()->routeIs('admin.public.pages') ? 'active' : '' }}">
+                    <i class="fa-solid fa-file-pen"></i>
+                    <span>Pages CMS</span>
+                </a>
+                <a href="{{ route('admin.public.nav') }}" class="nav-link {{ request()->routeIs('admin.public.nav*') || request()->routeIs('admin.public.footer*') || request()->routeIs('admin.public.sliders*') ? 'active' : '' }}">
                     <i class="fa-solid fa-eye"></i>
                     <span>Public Visibility</span>
                 </a>
@@ -256,7 +264,7 @@
         <!-- Footer -->
         <footer class="admin-footer">
             <div class="footer-left">
-                <p>&copy; {{ date('Y') }} Agenda 2063 - African Union Commission. All rights reserved.</p>
+                <p>&copy; {{ date('Y') }} AU Media Fellowship - African Union Commission. All rights reserved.</p>
             </div>
             <div class="footer-right">
                 <span>Version 1.0</span>

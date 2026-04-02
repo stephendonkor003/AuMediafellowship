@@ -2,7 +2,7 @@
 
 /* Page Breadcrumb */
 .page-breadcrumb {
-  background: linear-gradient(135deg, #5e1e28 0%, #822b39 100%);
+  background: linear-gradient(135deg, #5e1e28 0%, #1c3461 100%);
   padding: 12px 40px;
   border-bottom: none;
 }
@@ -95,7 +95,7 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, rgba(94, 30, 40, 0.92) 0%, rgba(130, 43, 57, 0.88) 50%, rgba(153, 27, 53, 0.85) 100%);
+  background: linear-gradient(135deg, rgba(10, 25, 60, 0.92) 0%, rgba(28, 52, 97, 0.88) 50%, rgba(22, 48, 128, 0.85) 100%);
 }
 
 .page-hero-content {
@@ -214,14 +214,14 @@
 }
 
 .filter-btn:hover {
-  border-color: #822b39;
-  color: #822b39;
+  border-color: #1c3461;
+  color: #1c3461;
   background: #f9f9f9;
 }
 
 .filter-btn.active {
-  background: #822b39;
-  border-color: #822b39;
+  background: #1c3461;
+  border-color: #1c3461;
   color: white;
 }
 
@@ -248,7 +248,7 @@
 
 .search-btn {
   padding: 12px 24px;
-  background: #822b39;
+  background: #1c3461;
   border: none;
   color: white;
   cursor: pointer;
@@ -257,7 +257,7 @@
 }
 
 .search-btn:hover {
-  background: #991b35;
+  background: #163080;
 }
 
 /* Featured News Section */
@@ -395,7 +395,7 @@
 
 .stat-item i {
   font-size: 20px;
-  color: #822b39;
+  color: #1c3461;
 }
 
 .read-full-btn {
@@ -403,7 +403,7 @@
   align-items: center;
   gap: 10px;
   padding: 16px 32px;
-  background: #822b39;
+  background: #1c3461;
   color: white;
   border: none;
   border-radius: 0;
@@ -417,7 +417,7 @@
 }
 
 .read-full-btn:hover {
-  background: #991b35;
+  background: #163080;
   transform: translateX(5px);
 }
 
@@ -593,7 +593,7 @@
 }
 
 .event-detail i {
-  color: #822b39;
+  color: #1c3461;
   font-size: 16px;
 }
 
@@ -601,7 +601,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #822b39;
+  color: #1c3461;
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
@@ -612,7 +612,7 @@
 }
 
 .card-link:hover {
-  color: #991b35;
+  color: #163080;
   gap: 12px;
 }
 
@@ -644,8 +644,8 @@
   gap: 12px;
   padding: 16px 40px;
   background: white;
-  border: 2px solid #822b39;
-  color: #822b39;
+  border: 2px solid #1c3461;
+  color: #1c3461;
   border-radius: 0;
   font-size: 14px;
   font-weight: 700;
@@ -656,7 +656,7 @@
 }
 
 .load-more-btn:hover {
-  background: #822b39;
+  background: #1c3461;
   color: white;
 }
 
@@ -666,7 +666,7 @@
 
 /* Newsletter Section */
 .newsletter-section {
-  background: linear-gradient(135deg, #822b39 0%, #991b35 100%);
+  background: linear-gradient(135deg, #1c3461 0%, #163080 100%);
   padding: 60px;
   border-radius: 0;
   margin-bottom: 0;

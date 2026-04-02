@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $flagshipData['hero']['title'] ?? 'Flagship Projects - Agenda 2063')
+@section('title', ($flagshipData['hero']['title'] ?? 'AUMF Projects') . ' - AU Media Fellowship')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/about.css') }}">
@@ -8,8 +8,8 @@
 
 @section('content')
     <x-about.hero :images="$flagshipData['hero']['images'] ?? []"
-                  :label="$flagshipData['hero']['label'] ?? 'Flagship Projects'"
-                  :title="$flagshipData['hero']['title'] ?? 'Flagship Projects'"
+                  :label="$flagshipData['hero']['label'] ?? 'AUMF Projects'"
+                  :title="$flagshipData['hero']['title'] ?? 'AUMF Projects'"
                   :subtitle="$flagshipData['hero']['subtitle'] ?? ''" />
 
     <section class="about-content">

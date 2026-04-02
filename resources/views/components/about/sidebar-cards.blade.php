@@ -7,7 +7,7 @@
             'title' => "Chairperson's Message",
             'headline' => 'H.E. Mahmoud Ali Youssouf',
             'subheadline' => 'Chairperson of the African Union Commission',
-            'body' => "Agenda 2063 represents our collective vision for a prosperous, integrated, and peaceful Africa. Together, we are building the Africa we want.",
+            'body' => "AU Media Fellowship brings together public visibility, fellows discovery, cohort memory, and moderated publishing in one platform.",
             'image_url' => asset('images/flagships/Aspiration1.png'),
             'icon' => 'fa-quote-left',
             'link' => '',
@@ -47,7 +47,7 @@
             'title' => 'National Integration',
             'headline' => 'Country-Level Implementation',
             'subheadline' => 'Localized Development Plans',
-            'body' => 'Every member state has aligned their national plans with Agenda 2063, ensuring continental vision translates into local action and impact.',
+            'body' => 'Each cohort, fellow profile, and approved work item can be kept current from the CMS so the public platform stays relevant over time.',
             'image_url' => asset('images/flagships/Aspiration3.png'),
             'icon' => 'fa-flag',
             'link' => '',
@@ -94,7 +94,7 @@
 
             <div class="chairperson-image-wrapper">
                 <img src="{{ $card['image_url'] ?? $placeholderImage }}"
-                     alt="{{ $card['headline'] ?? ($card['title'] ?? 'Agenda 2063') }}"
+                     alt="{{ $card['headline'] ?? ($card['title'] ?? 'AU Media Fellowship') }}"
                      class="chairperson-image">
             </div>
 

@@ -32,6 +32,8 @@ class AuthSetupSeeder extends Seeder
             ['name' => 'Department Admin', 'slug' => 'department-admin'],
             ['name' => 'Editor', 'slug' => 'editor'],
             ['name' => 'Viewer', 'slug' => 'viewer'],
+            ['name' => 'Mentor', 'slug' => 'mentor'],
+            ['name' => 'Fellow', 'slug' => 'fellow'],
         ])->map(function ($role) {
             return Role::firstOrCreate(
                 ['slug' => $role['slug']],
@@ -66,15 +68,21 @@ class AuthSetupSeeder extends Seeder
         $roles['viewer']->permissions()->sync([
             $permissions['view-reports']->id,
         ]);
+        $roles['mentor']->permissions()->sync([
+            $permissions['view-reports']->id,
+        ]);
+        $roles['fellow']->permissions()->sync([]);
 
-        // Ensure seeded admin user is in a department and role
-        $admin = User::where('email', 'admin@agenda2063.africa')->first();
-        if ($admin) {
-            $admin->department_id = $departments['planning-monitoring']->id ?? $departments->first()->id;
-            $admin->is_admin = true;
-            $admin->save();
+        // Ensure admin users are in a department and have the super-admin role
+        User::query()
+            ->where('is_admin', true)
+            ->get()
+            ->each(function (User $admin) use ($departments, $roles) {
+                $admin->department_id = $admin->department_id ?: ($departments['planning-monitoring']->id ?? $departments->first()->id);
+                $admin->is_admin = true;
+                $admin->save();
 
-            $admin->roles()->sync([$roles['super-admin']->id]);
-        }
+                $admin->roles()->syncWithoutDetaching([$roles['super-admin']->id]);
+            });
     }
 }
